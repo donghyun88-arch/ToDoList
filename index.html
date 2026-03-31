@@ -3,354 +3,46 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Premium Calendar To-Do</title>
-    <!-- React 및 Babel CDN -->
-    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
-            --glass-bg: rgba(255, 255, 255, 0.08);
-            --glass-border: rgba(255, 255, 255, 0.15);
-            --text-color: #f8fafc;
-            --accent-color: #8b5cf6;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Outfit', sans-serif;
-        }
-
-        body {
-            min-height: 100vh;
-            background: #0f172a;
-            background-image: 
-                radial-gradient(at 0% 0%, hsla(253,16%,15%,1) 0, transparent 50%), 
-                radial-gradient(at 50% 0%, hsla(225,39%,20%,1) 0, transparent 50%), 
-                radial-gradient(at 100% 0%, hsla(339,49%,20%,1) 0, transparent 50%);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: var(--text-color);
-            padding: 20px;
-        }
-
-        #root {
-            width: 100%;
-            max-width: 1000px;
-        }
-
-        .main-container {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            background: var(--glass-bg);
-            backdrop-filter: blur(25px);
-            -webkit-backdrop-filter: blur(25px);
-            border: 1px solid var(--glass-border);
-            border-radius: 32px;
-            padding: 40px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            animation: fadeIn 0.8s ease-out;
-        }
-
-        @media (max-width: 850px) {
-            .main-container {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: scale(0.95); }
-            to { opacity: 1; transform: scale(1); }
-        }
-
-        /* Calendar Styles */
-        .calendar-section h2 {
-            margin-bottom: 20px;
-            font-weight: 600;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .calendar-nav {
-            display: flex;
-            gap: 15px;
-        }
-
-        .nav-btn {
-            background: rgba(255, 255, 255, 0.1);
-            border: none;
-            color: white;
-            padding: 5px 12px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-
-        .nav-btn:hover { background: rgba(255, 255, 255, 0.2); }
-
-        .calendar-grid {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 8px;
-            text-align: center;
-        }
-
-        .weekday {
-            font-size: 0.8rem;
-            opacity: 0.5;
-            padding-bottom: 10px;
-        }
-
-        .day {
-            aspect-ratio: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: 0.2s;
-            position: relative;
-            font-size: 0.95rem;
-        }
-
-        .day:hover:not(.empty) {
-            background: rgba(255, 255, 255, 0.1);
-        }
-
-        .day.selected {
-            background: var(--primary-gradient);
-            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
-        }
-
-        .day.today {
-            border: 1px solid var(--accent-color);
-        }
-
-        .dot {
-            width: 4px;
-            height: 4px;
-            background: #10b981;
-            border-radius: 50%;
-            position: absolute;
-            bottom: 6px;
-        }
-
-        /* Todo Section Styles */
-        .todo-section {
-            border-left: 1px solid var(--glass-border);
-            padding-left: 30px;
-        }
-
-        @media (max-width: 850px) {
-            .todo-section {
-                border-left: none;
-                border-top: 1px solid var(--glass-border);
-                padding-left: 0;
-                padding-top: 30px;
-            }
-        }
-
-        .todo-section h3 {
-            margin-bottom: 20px;
-            color: #a5b4fc;
-        }
-
-        .input-group {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 25px;
-        }
-
-        input {
-            flex: 1;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--glass-border);
-            border-radius: 12px;
-            padding: 12px 18px;
-            color: white;
-            outline: none;
-        }
-
-        .add-btn {
-            background: var(--primary-gradient);
-            border: none;
-            border-radius: 12px;
-            padding: 12px 20px;
-            color: white;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        ul { list-style: none; }
-
-        li {
-            background: rgba(255, 255, 255, 0.03);
-            border-radius: 12px;
-            padding: 14px 18px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            animation: slideIn 0.3s ease-out;
-        }
-
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateX(10px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-
-        .delete-btn {
-            background: rgba(239, 68, 68, 0.1);
-            border: none;
-            color: #ef4444;
-            padding: 5px 10px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.8rem;
-        }
-
-        .delete-btn:hover { background: #ef4444; color: white; }
-    </style>
+    <title>Premium To-Do List</title>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="root"></div>
+    <div class="background-blob"></div>
+    <div class="background-blob second"></div>
+    
+    <div class="container">
+        <header>
+            <h1>My Tasks</h1>
+            <p id="current-date"></p>
+        </header>
 
-    <script type="text/babel">
-        const { useState, useEffect } = React;
+        <div class="todo-input-container">
+            <input type="text" id="todo-input" placeholder="새로운 할 일을 입력하세요..." autocomplete="off">
+            <button id="add-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+        </div>
 
-        function App() {
-            const today = new Date();
-            const [currentDate, setCurrentDate] = useState(new Date()); // 달력 표시용
-            const [selectedDate, setSelectedDate] = useState(
-                new Date(today.getFullYear(), today.getMonth(), today.getDate())
-            );
-            const [todosByDate, setTodosByDate] = useState({});
-            const [inputValue, setInputValue] = useState('');
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all">전체</button>
+            <button class="filter-btn" data-filter="pending">진행 중</button>
+            <button class="filter-btn" data-filter="completed">완료</button>
+        </div>
 
-            // 날짜 문자열 변환 (Key로 사용)
-            const getDateKey = (date) => {
-                return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
-            };
+        <ul id="todo-list" class="todo-list">
+            <!-- 리스트 항목이 여기에 동적으로 추가됨 -->
+        </ul>
 
-            const selectedDateKey = getDateKey(selectedDate);
-            const currentTodos = todosByDate[selectedDateKey] || [];
+        <div class="stats">
+            <span id="items-left">0 items left</span>
+            <button id="clear-completed">Clear Completed</button>
+        </div>
+    </div>
 
-            // 투두 추가
-            const addTodo = () => {
-                if (inputValue.trim() === '') return;
-                const newTodo = { id: Date.now(), text: inputValue };
-                setTodosByDate({
-                    ...todosByDate,
-                    [selectedDateKey]: [...currentTodos, newTodo]
-                });
-                setInputValue('');
-            };
-
-            // 투두 삭제
-            const deleteTodo = (id) => {
-                setTodosByDate({
-                    ...todosByDate,
-                    [selectedDateKey]: currentTodos.filter(t => t.id !== id)
-                });
-            };
-
-            // 달력 생성 로직
-            const renderCalendar = () => {
-                const year = currentDate.getFullYear();
-                const month = currentDate.getMonth();
-                
-                const firstDay = new Date(year, month, 1).getDay();
-                const daysInMonth = new Date(year, month + 1, 0).getDate();
-                
-                const days = [];
-                for (let i = 0; i < firstDay; i++) {
-                    days.push(<div key={`empty-${i}`} className="day empty"></div>);
-                }
-                
-                for (let d = 1; d <= daysInMonth; d++) {
-                    const date = new Date(year, month, d);
-                    const dateKey = getDateKey(date);
-                    const isSelected = selectedDateKey === dateKey;
-                    const isToday = getDateKey(new Date()) === dateKey;
-                    const hasTodos = todosByDate[dateKey] && todosByDate[dateKey].length > 0;
-                    
-                    days.push(
-                        <div 
-                            key={d} 
-                            className={`day ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''}`}
-                            onClick={() => setSelectedDate(date)}
-                        >
-                            {d}
-                            {hasTodos && <div className="dot"></div>}
-                        </div>
-                    );
-                }
-                return days;
-            };
-
-            const changeMonth = (offset) => {
-                setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + offset, 1));
-            };
-
-            return (
-                <div className="main-container">
-                    {/* Calendar Section */}
-                    <div className="calendar-section">
-                        <h2>
-                            {currentDate.getFullYear()}년 {currentDate.getMonth() + 1}월
-                            <div className="calendar-nav">
-                                <button className="nav-btn" onClick={() => changeMonth(-1)}>&lt;</button>
-                                <button className="nav-btn" onClick={() => changeMonth(1)}>&gt;</button>
-                            </div>
-                        </h2>
-                        <div className="calendar-grid">
-                            {['일', '월', '화', '수', '목', '금', '토'].map(w => (
-                                <div key={w} className="weekday">{w}</div>
-                            ))}
-                            {renderCalendar()}
-                        </div>
-                    </div>
-
-                    {/* Todo Section */}
-                    <div className="todo-section">
-                        <h3>{selectedDate.getMonth() + 1}월 {selectedDate.getDate()}일 할 일</h3>
-                        <div className="input-group">
-                            <input 
-                                placeholder="할 일을 입력하세요..." 
-                                value={inputValue}
-                                onChange={(e) => setInputValue(e.target.value)}
-                                onKeyPress={(e) => e.key === 'Enter' && addTodo()}
-                            />
-                            <button className="add-btn" onClick={addTodo}>추가</button>
-                        </div>
-                        <ul>
-                            {currentTodos.length === 0 ? (
-                                <p style={{opacity: 0.5, textAlign: 'center'}}>이날은 일정이 없습니다.</p>
-                            ) : (
-                                currentTodos.map(todo => (
-                                    <li key={todo.id}>
-                                        <span>{todo.text}</span>
-                                        <button className="delete-btn" onClick={() => deleteTodo(todo.id)}>삭제</button>
-                                    </li>
-                                ))
-                            )}
-                        </ul>
-                    </div>
-                </div>
-            );
-        }
-
-        const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<App />);
-    </script>
+    <script src="app.js"></script>
 </body>
 </html>
